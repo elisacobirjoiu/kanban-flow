@@ -1,1 +1,1 @@
-folder storage
+# Pachetul storage
