@@ -27,3 +27,20 @@ CREATE TABLE IF NOT EXISTS audit_log (
     timestamp TEXT NOT NULL
 );
 """
+
+
+
+
+
+
+def connect(path=DB_FILE):
+    """Deschide conexiunea la baza de date."""
+    return sqlite3.connect(path)
+
+
+def init_db(conn):
+    """Creează tabelele și setează limitele implicite (3 pe coloană, 1 pe persoană)."""
+    conn.executescript(SCHEMA)
+    conn.execute("INSERT OR IGNORE INTO config (key, value) VALUES ('wip_column', 3)")
+    conn.execute("INSERT OR IGNORE INTO config (key, value) VALUES ('wip_person', 1)")
+    conn.commit()
