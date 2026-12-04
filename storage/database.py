@@ -3,6 +3,8 @@ import sqlite3
 
 from datetime import datetime
 
+from storage.demo_data import load_demo
+
 DB_FILE = "kanban.db"
 
 SCHEMA = """
@@ -40,12 +42,13 @@ def connect(path=DB_FILE):
     return sqlite3.connect(path)
 
 
-def init_db(conn):
-    """Creează tabelele și setează limitele implicite (3 pe coloană, 1 pe persoană)."""
+def init_db(conn: sqlite3.Connection) -> None:
+    """Creează tabelele, setează limitele implicite și încarcă sarcinile demo."""
     conn.executescript(SCHEMA)
     conn.execute("INSERT OR IGNORE INTO config (key, value) VALUES ('wip_column', 3)")
     conn.execute("INSERT OR IGNORE INTO config (key, value) VALUES ('wip_person', 1)")
     conn.commit()
+    load_demo(conn)    
 
 
 
