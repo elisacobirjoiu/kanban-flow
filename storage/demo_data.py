@@ -1,5 +1,6 @@
 """Cele 15 sarcini demo încărcate la prima rulare."""
-
+import sqlite3
+from datetime import datetime, timedelta
 # (titlu, descriere, responsabil, prioritate, stare)
 # prioritate: 1 = Low, 2 = Medium, 3 = High
 # stare: TODO, IN_PROGRESS sau DONE
@@ -20,3 +21,19 @@ DEMO_TASKS = [
     ("README.md", "Instalare și rulare", "Daniela", 1, "TODO"),
     ("Integrare finală", "Rulare demo", "Daniela", 2, "TODO"),
 ]
+
+
+def load_demo(conn: sqlite3.Connection) -> None:
+    """Inserează cele 15 sarcini demo, doar dacă tabelul tasks e gol."""
+    count = conn.execute("SELECT COUNT(*) FROM tasks").fetchone()[0]
+    if count > 0:
+        return
+    start = datetime(2026, 1, 5, 9, 0)
+    for i, (title, description, assignee, priority, status) in enumerate(DEMO_TASKS):
+        created_at = (start + timedelta(hours=i)).isoformat()
+        conn.execute(
+            "INSERT INTO tasks (title, description, assignee, priority, status, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (title, description, assignee, priority, status, created_at),
+        )
+    conn.commit()
